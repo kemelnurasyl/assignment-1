@@ -1,0 +1,277 @@
+Task 1 – Class Rectangl
+public class Rectangle {
+    private double width;
+    private double height;
+    private int id;
+    private static int idGen;
+    public Rectangle() {
+        this.width = 1.0;
+        this.height = 1.0;
+        this.id = idGen++;
+    }
+    public Rectangle(double width, double height) {
+        this();
+        setWidth(width);
+        setHeight(height);
+    }
+    public static void main(String[] args) {
+        Rectangle r = new Rectangle( 4.0, 6.0);
+        System.out.println(r);
+    }
+
+    public double getWidth() {
+        return width;
+    }
+    public void setWidth(double width) {
+        if (width < 0) {
+            throw new IllegalArgumentException("Width cannot be negative");
+        }
+        this.width = width;
+    }
+    public double getHeight() {
+        return height;
+    }
+    public void setHeight(double height) {
+        if (height < 0) {
+            throw new IllegalArgumentException("Height cannot be negative");
+        }
+        this.height = height;
+    }
+    public double area() {
+        return this.width * this.height;
+    }
+    public double perimeter() {
+        return 2 * (this.width + this.height);
+    }
+    @Override
+    public String toString() {
+        return "Rectangle{" + "width=" + width + ", height=" + height + ", id=" + id + '}';
+    }
+}
+Task 2- Class Book
+import java.time.Year;
+
+public class Book {
+
+    private int id;
+    private static int idGen = 1;
+    private String title;
+    private String author;
+    private int year;
+    private boolean available;
+
+    public Book() {
+        this.id = idGen++;
+        this.available = true;
+    }
+
+    public Book(String title, String author, int year) {
+        this();
+        setTitle(title);
+        setAuthor(author);
+        setYear(year);
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException();
+        }
+        this.title = title;
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        if (author == null || author.trim().isEmpty()) {
+            throw new IllegalArgumentException();
+        }
+        this.author = author;
+    }
+
+    public int getYear() {
+        return year;
+    }
+
+    public void setYear(int year) {
+        int currentYear = Year.now().getValue();
+        if (year < 1500 || year > currentYear) {
+            throw new IllegalArgumentException();
+        }
+        this.year = year;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public void markAsBorrowed() {
+        available = false;
+    }
+
+    public void markAsReturned() {
+        available = true;
+    }
+
+    @Override
+    public String toString() {
+        return "Book{id=" + id +
+                ", title='" + title + '\'' +
+                ", author='" + author + '\'' +
+                ", year=" + year +
+                ", available=" + available +
+                '}';
+    }
+}
+Task 3-Console application LibraryApp
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class LibraryApp {
+
+    private List<Book> books = new ArrayList<>();
+    private Scanner scanner = new Scanner(System.in);
+
+    public void run() {
+        while (true) {
+            System.out.println("Welcome to Library App!");
+            System.out.println("1. Print all books");
+            System.out.println("2. Add new book");
+            System.out.println("3. Search books by title");
+            System.out.println("4. Borrow a book");
+            System.out.println("5. Return a book");
+            System.out.println("6. Delete a book by id");
+            System.out.println("7. Quit");
+
+            int choice = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (choice) {
+                case 1 -> printAllBooks();
+                case 2 -> addNewBook();
+                case 3 -> searchByTitle();
+                case 4 -> borrowBook();
+                case 5 -> returnBook();
+                case 6 -> deleteBook();
+                case 7 -> {
+                    return;
+                }
+                default -> System.out.println("Invalid choice");
+            }
+        }
+    }
+
+    private void printAllBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books in the library");
+            return;
+        }
+        for (Book book : books) {
+            System.out.println(book);
+        }
+    }
+
+    private void addNewBook() {
+        System.out.print("Title: ");
+        String title = scanner.nextLine();
+        System.out.print("Author: ");
+        String author = scanner.nextLine();
+        System.out.print("Year: ");
+        int year = scanner.nextInt();
+        scanner.nextLine();
+
+        Book book = new Book(title, author, year);
+        books.add(book);
+    }
+
+    private void searchByTitle() {
+        System.out.print("Enter title part: ");
+        String part = scanner.nextLine().toLowerCase();
+
+        boolean found = false;
+        for (Book book : books) {
+            if (book.getTitle().toLowerCase().contains(part)) {
+                System.out.println(book);
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("No matching books found");
+        }
+    }
+
+    private void borrowBook() {
+        System.out.print("Enter book id: ");
+        int id = scanner.nextInt();
+        scanner.nextLine();
+
+        Book book = findById(id);
+        if (book == null) {
+            System.out.println("Book not found");
+            return;
+        }
+
+        if (book.isAvailable()) {
+            book.markAsBorrowed();
+        } else {
+            System.out.println("Book is already borrowed");
+        }
+    }
+
+    private void returnBook() {
+        System.out.print("Enter book id: ");
+        int id = scanner.nextInt();
+        scanner.nextLine();
+
+        Book book = findById(id);
+        if (book == null) {
+            System.out.println("Book not found");
+            return;
+        }
+
+        if (!book.isAvailable()) {
+            book.markAsReturned();
+        }
+    }
+
+    private void deleteBook() {
+        System.out.print("Enter book id: ");
+        int id = scanner.nextInt();
+        scanner.nextLine();
+
+        Book book = findById(id);
+        if (book == null) {
+            System.out.println("Book not found");
+            return;
+        }
+
+        books.remove(book);
+    }
+
+    private Book findById(int id) {
+        for (Book book : books) {
+            if (book.getId() == id) {
+                return book;
+            }
+        }
+        return null;
+    }
+
+    public static void main(String[] args) {
+        new LibraryApp().run();
+    }
+}
